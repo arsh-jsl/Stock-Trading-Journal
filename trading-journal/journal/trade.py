@@ -22,6 +22,14 @@ def _parse_date(value, label="Date"):
         raise ValidationError(f"{label} must be in YYYY-MM-DD format.")
 
 
+
+'''
+This function basically validates the trade details which includes, tickers, quanitity, prices, and date.
+This function also checks for extra requirements for options, such as call/put type, and strike price, 
+expiration date, and the number of contract quantities.
+
+'''
+
 def validate_trade(ticker, quantity, entry_price, exit_price, trade_date=None,
                    notes="", asset_type="stock", option_type="", strike=None,
                    expiration=None):
@@ -83,6 +91,7 @@ def validate_trade(ticker, quantity, entry_price, exit_price, trade_date=None,
     }
 
 
+# This Function calculates the P & L of every trade the user puts in
 def calculate_pnl(quantity, entry_price, exit_price, asset_type="stock"):
     multiplier = CONTRACT_MULTIPLIER if asset_type == "option" else 1
     pnl = (exit_price - entry_price) * quantity * multiplier
@@ -98,10 +107,18 @@ def build_trade(**kwargs):
     return trade
 
 
+"""
+Creates a readable label for each trade based on its asset type.
+For options, includes the strike price, call/put type, and expiration date.
+"""
 def contract_label(row):
     if str(row.get("asset_type", "stock")).lower() != "option":
         return str(row["ticker"])
+
     kind = "C" if str(row["option_type"]).lower() == "call" else "P"
-    exp = pd.to_datetime(row["expiration"], errors="coerce")
-    exp_txt = f" {exp:%m/%d}" if pd.notna(exp) else ""
-    return f"{row['ticker']} {float(row['strike']):g}{kind}{exp_txt}"
+    expiration = pd.to_datetime(row["expiration"], errors="coerce")
+
+    if pd.notna(expiration):
+        return f"{row['ticker']} {float(row['strike']):g}{kind} {expiration:%m/%d}"
+
+    return f"{row['ticker']} {float(row['strike']):g}{kind}"

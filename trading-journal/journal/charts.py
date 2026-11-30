@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 """
-Creates three charts to visualize trading performance:
+Creates charts to visualize trading performance:
 cumulative P&L, P&L by ticker, and win/loss ratio.
 """
 

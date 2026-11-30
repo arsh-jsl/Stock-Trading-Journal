@@ -10,6 +10,10 @@ CHART_DIR = Path(__file__).resolve().parent.parent / "charts"
 GREEN = "#16A36A"
 RED = "#E05252"
 
+"""
+These charts are generated based of off the user's journal.
+AI was used to format the graphs (color, sizing, and special characters)
+"""
 
 # Save and display charts
 def save_chart(fig, name, save, show):

@@ -3,6 +3,11 @@ import pandas as pd
 from journal.trade import contract_label
 
 
+"""
+This is the main feature of the MVP which summarizes the user's trades when requested.
+This calculates components such as win rate, total P&L, trades, and etc...
+"""
+
 def summarize(df):
     if df.empty:
         return {}
@@ -31,6 +36,7 @@ def summarize(df):
     }
 
 
+#Seperates them by each ticker (NVDA, AAPL, ETC..)
 def pnl_by_ticker(df):
     return df.groupby("ticker")["pnl"].sum().sort_values(ascending=False)
 

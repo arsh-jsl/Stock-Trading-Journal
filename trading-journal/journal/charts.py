@@ -5,7 +5,7 @@ import pandas as pd
 
 """
 Creates charts to visualize trading performance:
-cumulative P&L, P&L by ticker, and win/loss ratio.
+cumulative P&L, P&L by ticker, win/loss ratio, and P&L calendar.
 """
 
 CHART_DIR = Path(__file__).resolve().parent.parent / "charts"
@@ -57,8 +57,59 @@ def win_loss_ratio(df, save=True, show=True):
     return save_chart(fig, "win_loss_ratio", save, show)
 
 
-# Generate all three charts
+# Daily profit and loss calendar
+def pnl_calendar(df, year=None, save=True, show=True):
+    daily = df.copy()
+    daily["date"] = pd.to_datetime(daily["date"])
+    daily = daily.groupby("date")["pnl"].sum().reset_index()
+
+    if year is None:
+        year = daily["date"].dt.year.max()
+
+    daily = daily[daily["date"].dt.year == year].copy()
+
+    daily["weekday"] = daily["date"].dt.weekday
+    daily["week"] = (
+        daily["date"].dt.dayofyear - 1
+        + pd.Timestamp(year=year, month=1, day=1).weekday()
+    ) // 7
+
+    limit = max(daily["pnl"].abs().max(), 1)
+
+    fig, ax = plt.subplots(figsize=(14, 6))
+
+    chart = ax.scatter(
+        daily["weekday"],
+        daily["week"],
+        c=daily["pnl"],
+        cmap="RdYlGn",
+        vmin=-limit,
+        vmax=limit,
+        marker="s",
+        s=250
+    )
+
+    for _, row in daily.iterrows():
+        ax.annotate(
+            row["date"].day,
+            (row["weekday"], row["week"]),
+            ha="center",
+            va="center"
+        )
+
+    ax.set_xticks(range(7))
+    ax.set_xticklabels(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
+    ax.invert_yaxis()
+    ax.set_title(f"Daily P&L Calendar - {year}")
+
+    fig.colorbar(chart, ax=ax, label="P&L ($)")
+
+    return save_chart(fig, f"pnl_calendar_{year}", save, show)
+
+
+# Generate all four charts
 def all_charts(df, save=True, show=True):
     equity_curve(df, save, show)
     pnl_by_ticker(df, save, show)
     win_loss_ratio(df, save, show)
+    pnl_calendar(df, save=save, show=show)
